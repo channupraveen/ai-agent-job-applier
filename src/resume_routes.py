@@ -262,18 +262,42 @@ async def get_resume_versions(
 ):
     """List resume variations"""
     try:
-        # For now, return basic info since we don't have resume_versions table
-        # In a full implementation, you'd create a resume_versions table
+        # Get education data
+        education_data = []
+        if current_user.education:
+            try:
+                education_data = json.loads(current_user.education)
+            except:
+                education_data = []
 
+        # Build personal info
+        personal_info = {
+            "name": current_user.name or "",
+            "email": current_user.email or "",
+            "phone": current_user.phone or "",
+            "location": ""  # Add location if available in your user model
+        }
+
+        # Build base resume with full details
         base_resume = {
             "id": "base",
-            "name": "Base Resume",
+            "name": current_user.name or "Base Resume",
+            "version": "1.0",
+            "template": "professional",
+            "is_default": True,
+            "ai_optimized": False,
             "created_at": (
                 current_user.created_at.isoformat() if current_user.created_at else None
             ),
+            "updated_at": (
+                current_user.updated_at.isoformat() if current_user.updated_at else None
+            ),
             "skills": json.loads(current_user.skills or "[]"),
+            "education": education_data,
+            "personal_info": personal_info,
+            "summary": f"{current_user.current_title or 'Professional'} with {current_user.experience_years or 0} years of experience" if current_user.current_title else None,
+            "experiences": [],  # Can be populated from a separate experiences table if you have one
             "file_path": current_user.resume_path,
-            "is_base": True,
         }
 
         versions = [base_resume]
